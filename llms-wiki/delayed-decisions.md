@@ -6,7 +6,7 @@
 
 | 事项 | 触发条件 | 当前决策 |
 |---|---|---|
-| **硬件适配 Overlay**（NVIDIA / AMD / 多显示器…） | 出现多个明确的硬件适配需求 | 当前无自动驱动补丁，不引入硬件 overlay；应用预设底版继承（Base Overlay）保持独立。历史案卷见 [archive/nvidia-patch](archive/nvidia-patch.md) |
+| **GPU 默认选卡与硬件适配 Overlay**（NVIDIA / AMD / 多显示器…） | 出现多个明确的硬件适配需求 | 普通桌面与应用保留系统默认选卡；Niri 笔记本内屏接核显时默认用核显。Nyxuri 不注入全局驱动变量；按需启用独显直接使用系统的 `prime-run` 或 Mesa `DRI_PRIME`。PCI 分类不代表实际渲染设备。历史案卷见 [archive/nvidia-patch](archive/nvidia-patch.md) |
 | **插件服务声明字段**（manifest 声明 systemd unit 等服务副作用） | 出现跨插件或系统级服务效果的真实需求 | **已部分落地（KM3）**：副作用走插件钩子（`post_install` / `post_remove`）+ `[privilege]` 声明（greeter 案例：服务启停在钩子内部，manifest 只声明事实）。独立服务字段仍不设，出现真实需求再议。详见 [plugin-model](plugin-model.md) §4 与 [manifest-schema](manifest-schema.md) |
 | **多合成器 (Multi-WM) 驱动抽象**（原 mango-adaptation 页的债务登记，KM3.5 并入） | 第三个合成器（Hyprland/Sway）接入前必须收编，禁止再往注册表外的角落塞字面量 | **非 Shell 底座已收编（2026-11-21）**：Python 侧 `nyxuri/system/compositors.py` 注册表富事实化（收束 `config_relpath`、`scripts_subpath`、`essential_scripts`、`doctor_outputs_cmd` 与 `has_glow_support`）；`templates.py` 模板渲染多态遍历注册表，`theme.py` 清退 `mmsg` 字面量，`doctor.py` 诊断探针与脚本自适应活动桌面，`greeter` 激活钩子收归 `detect_preferred_wm`；全底座零散落 mango 特判。QML 侧 `CompositorDriver` 动态分发与 `CompositorConfigService` 留待 Shell 专项重做。 |
 | **媒体 marquee 循环滚动 / 锁宽**（iNiR 经典 bar `lockMediaWidth` 方案） | D1 媒体宽度钳制落地后，观感仍不满意（长歌名 elide 信息损失大）再引入 | 先按 D1 对齐 iNiR barM3 clamp + elide；marquee 是增强不是修复 |
@@ -31,7 +31,7 @@
 
 完整事故溯源与回归映射见 [archive/agent-rules-provenance](archive/agent-rules-provenance.md)。
 经评估明确拒绝、不得反复提出的：用户 drop-in app 目录、manifest 声明 doctor 项/i18n 键、
-stable+git 双 AUR 包、Nix 式纯函数引擎、按 PCI 设备选驱动变量、`.nyxignore`、
+stable+git 双 AUR 包、Nix 式纯函数引擎、按 PCI 设备全局改写 GPU 驱动变量、`.nyxignore`、
 安装方式优先级表、`preset diff`、`detect` 前缀 DSL（详见 [manifest-schema](manifest-schema.md) 边界节）、
 启动期 `Qt.createComponent` 预热救 qs-import 装载、以升级 Quickshell 修 qs-import 装载缺陷
 （S0-0 双证：预热 0/20、master 逐格同行为，详见 [shell/loader-form](shell/loader-form.md)）。

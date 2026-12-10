@@ -40,6 +40,18 @@ from nyxuri.system.steps import format_steps
 from nyxuri.deploy.atomic import CarryPolicy
 
 _ORIG_IS_DEP_INSTALLED = is_dep_installed
+SHELL_CONFIGS = ("fish", "zsh")
+
+
+def _default_shell_plugin() -> str:
+    """Keep the current login shell when supported; otherwise preserve Fish defaults."""
+    shell = os.path.basename(os.environ.get("SHELL", ""))
+    return shell if shell in SHELL_CONFIGS else "fish"
+
+
+def _select_default_shell(items: List[str]) -> List[str]:
+    preferred = _default_shell_plugin()
+    return [item for item in items if item not in SHELL_CONFIGS or item == preferred]
 
 
 def build_master_component_entries(is_update: bool = False, mode: str = "full") -> List[CheckboxEntry]:
@@ -58,6 +70,8 @@ def build_master_component_entries(is_update: bool = False, mode: str = "full") 
 
     wm_items = [i for i in items if i in COMPOSITORS]
     app_items = [i for i in items if i not in COMPOSITORS]
+    shell_items = [i for i in app_items if i in SHELL_CONFIGS]
+    app_items = [i for i in app_items if i not in SHELL_CONFIGS]
     preferred_wm = detect_preferred_wm()
 
     # 1. Window Managers (Radio - Single Selection)
@@ -114,6 +128,23 @@ def build_master_component_entries(is_update: bool = False, mode: str = "full") 
                 key=f"config_{item}",
                 label=label,
                 checked=checked,
+                note=m.summary() if m is not None else "",
+            ))
+
+    if shell_items:
+        entries.append(CheckboxEntry(
+            key="sep_shell",
+            label=msg("master_item_shell_section"),
+            is_separator=True,
+        ))
+        preferred_shell = _default_shell_plugin()
+        for item in shell_items:
+            m = manifests.get(item)
+            entries.append(CheckboxEntry(
+                key=f"config_{item}",
+                label=msg("master_item_shell_config", item),
+                checked=is_update or item == preferred_shell,
+                radio_group=None if is_update else "shell",
                 note=m.summary() if m is not None else "",
             ))
 
@@ -184,6 +215,8 @@ def _phase_preflight_check(
 
     print(msg("preflight_express_summary"))
     print(msg("preflight_comp_config", len(chosen_configs)))
+    if "zsh" in chosen_configs:
+        print(msg("preflight_shell_zsh"))
     if do_wallpapers:
         print(msg("preflight_comp_assets"))
     if mode == "full":
@@ -424,10 +457,10 @@ def install_configs_workflow(
     else:
         all_items = discover_config_items()
         preferred_wm = detect_preferred_wm()
-        chosen_configs = [
+        chosen_configs = _select_default_shell([
             item for item in all_items
             if item not in COMPOSITORS or item == preferred_wm
-        ]
+        ])
         do_wallpapers = not wallpapers_pack_present()
         do_backup = False
 

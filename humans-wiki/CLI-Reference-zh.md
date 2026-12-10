@@ -79,6 +79,6 @@
 | :--- | :--- |
 | `nyxhelp` | 双栏交互式速查菜单 |
 | `nyxhelp keys` | Niri 快捷键 |
-| `nyxhelp proxy` | 代理控制（`proxy_on [port]`、`proxy_off`、`proxy_status`） |
+| `nyxhelp proxy` | 代理控制（`proxy_on [端口|主机:端口]` 可自动探测，并同步到桌面服务） |
 | `nyxhelp pkg` | 包管理快捷指令（`up`、`in`、`se`、`un`、`clean`） |
 | `nyxhelp all` | 完整速查手册 |

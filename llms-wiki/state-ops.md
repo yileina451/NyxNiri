@@ -82,12 +82,12 @@ nyxuri rollback [index] [--keep-custom] # 回滚到指定快照（默认精确�
 | standard 漏调 greeter 清理 | `[✓] Greeter` 默认勾 | standard 范围默认包含 greeter 插件项 |
 | 旧 quickphrase.conf 修改的清退 | `[✓] fcitx5-rime` 插件项 | `fcitx5-rime` 插件 `hooks/deactivate` 恢复热键并清理皮肤 |
 
-卸载时带钩子插件（`HOOK_PLUGINS = ("fcitx5-rime", "fish", "greeter", "noctalia")`）统一经 `engine.plugin_off(uid, cascade=True)` 调度执行其专属清理钩子。
+卸载时带钩子插件（`HOOK_PLUGINS = ("fcitx5-rime", "fish", "greeter", "noctalia", "zsh")`）统一经 `engine.plugin_off(uid, cascade=True)` 调度执行其专属清理钩子。Zsh 停用时只删除未被修改的 `~/.zshrc` 受管入口；检测到用户改过标记块会拒绝删除并报告。
 
 ## 卸载执行顺序
 
 ```
-1. 插件钩子清理 FIRST   HOOK_PLUGINS (fcitx5-rime/greeter/fish/noctalia) 执行 plugin_off
+1. 插件钩子清理 FIRST   HOOK_PLUGINS (fcitx5-rime/greeter/fish/noctalia/zsh) 执行 plugin_off
                         （fcitx 读 state_dir 的 .prev 备份；greeter 的 sudo 在这步）
 2. configs              归档后删（交互）/ 直接删（purge）
 3. nyx_dir              ~/.config/nyxuri/（快照 + 用户形态；连带清理历史小写 ~/.config/nyxniri）

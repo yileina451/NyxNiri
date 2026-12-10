@@ -46,7 +46,6 @@ CLONE_MIRROR_TEMPLATES = [
 
 CORE_DEPS = [
     "wlsunset",
-    "fish",
     "starship",
     "kitty",
     "fastfetch",

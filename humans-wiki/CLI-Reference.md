@@ -81,6 +81,6 @@ verbs (`snapshot` / `rollback` / `uninstall`) instead.
 | :--- | :--- |
 | `nyxhelp` | Two-pane interactive cheat menu |
 | `nyxhelp keys` | Niri keybindings |
-| `nyxhelp proxy` | Proxy control (`proxy_on [port]`, `proxy_off`, `proxy_status`) |
+| `nyxhelp proxy` | Proxy control (`proxy_on [port|host:port]` auto-detects listeners and syncs desktop services) |
 | `nyxhelp pkg` | Package shortcuts (`up`, `in`, `se`, `un`, `clean`) |
 | `nyxhelp all` | Full cheat sheet |

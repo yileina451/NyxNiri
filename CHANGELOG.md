@@ -56,9 +56,14 @@
 - 移除引擎 TUI 幽灵兼容分支与死变量（`DOCTOR_CHECKS`、2 元组预设形状、冗余异常元组）
 
 ### Added
+- 首次安装可选择 Fish 或 Zsh，更新时也能分别同步两种 Shell 配置
 - 新增隔离容器 benchmark：固定 Quickshell、Qt 和合成器版本，覆盖冷/热启动、真实首帧、IPC、CPU/RSS/PSS、十分钟稳态、百次开合回收及兼容性检查，输出 JSON、Markdown 和 HTML 报告。
 - 新增运行时资源采样、已登记对象的生命周期计数、静态单例/模型/资源清单，以及启动资源归属说明；缺失指标保留为不可用。
 - 新增缓存失效、天气缓存与租约、字体启动顺序、时钟去重、Spotlight 卸载及 benchmark 报告行为测试和容器探针。
+- Fish 的 `proxy_on` 不带参数时可识别本机 HTTP/SOCKS 代理，并同步给 D-Bus 与 systemd 用户服务。
+- Fish 交互启动时显示 Fastfetch，图片和短句按轮次随机更换。
+- Niri 下的 Electron 应用可自动选择合适的显示平台。
+- 新版调色板缓存缺失时，壁纸选择器和 Orbit 仍可读取旧版主题色。
 - `nyxuri shell restart`：硬重启当前正在跑的外壳（自动判定 Noctalia / Nyxuri Shell，锁屏、无图形会话与双端残局拒绝，不改账本偏好）；快捷键 `Mod+Alt+R` 与 `nyxuri-shell --action restart` 共用同一条状态机
 - AUR 上架 `nyxuri-git`：`paru -S nyxuri-git` 一条命令安装完整 Nyxuri（管理引擎、全部配置单元与 Nyxuri Shell），此后更新交给 pacman
 - `nyxuri-shell --ipc <target> <method> [args…]`：PATH 稳定的单元 IPC 通用网关，供合成器绑定与外部脚本调用

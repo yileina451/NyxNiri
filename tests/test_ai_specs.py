@@ -290,6 +290,7 @@ class TestAISpecs(unittest.TestCase):
         for plugin, name in (
             ("fcitx5-rime", "activate"), ("fcitx5-rime", "deactivate"),
             ("fish", "install-fisher"), ("fish", "remove-fisher"),
+            ("zsh", "setup-zsh"), ("zsh", "remove-zsh"),
             ("greeter", "activate"), ("greeter", "deactivate"),
             ("noctalia", "render-gtk"), ("noctalia", "remove-gtk-css"),
         ):

@@ -53,6 +53,7 @@ class TestUninstallPluginVisibility(unittest.TestCase):
     def test_only_enabled_units_are_switched_off(self):
         from nyxuri.state.uninstall import uninstall_nyxuri
         self._stage_enabled("fish")
+        self._stage_enabled("zsh")
 
         off = MagicMock(return_value=[])
         with patch("sys.stdin.isatty", return_value=False), patch("builtins.print"), \
@@ -62,9 +63,8 @@ class TestUninstallPluginVisibility(unittest.TestCase):
             result = uninstall_nyxuri("")
 
         self.assertTrue(result)
-        # Only the enabled hook plugin goes through the transaction; greeter is
-        # not enabled → never offered, never switched.
-        self.assertEqual([c.args[0] for c in off.call_args_list], ["fish"])
+        # Only enabled hook plugins go through the transaction.
+        self.assertEqual([c.args[0] for c in off.call_args_list], ["fish", "zsh"])
 
     def test_unit_off_failure_propagates(self):
         from nyxuri.state.uninstall import uninstall_nyxuri

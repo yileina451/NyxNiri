@@ -7,6 +7,7 @@ Nyxuri
     ├── fastfetch/              # 系统信息展示
     ├── fcitx5-rime/            # 动态 Material You 输入法皮肤与配置
     ├── fish/                   # Shell 别名与实用函数
+    ├── zsh/                    # Zsh 配置、补全与交互插件
     ├── greeter/                # Noctalia Greeter 登录界面集成
     ├── kitty/                  # 终端模拟器与透明度形态
     ├── mango/                  # MangoWM 窗口管理器与动作调度脚本
@@ -19,6 +20,15 @@ Nyxuri
     ├── zed/                    # 代码编辑器配置
     └── …                       # nautilus qq steam 等 18 款仅包声明插件
 ```
+
+Fish 交互式启动时会显示 Fastfetch，每次轮换 Logo 和短句。`proxy_on` 不带参数时会自动探测
+本机 HTTP/SOCKS 代理，也可手动传端口或主机:端口；开启后会同步给 D-Bus 和 systemd 用户服务。
+
+首次安装可在 Fish 与 Zsh 中选择一个，默认跟随当前登录 Shell；更新时可分别同步两种配置。
+选择 Zsh 会在 `~/.zshrc` 添加 Nyxuri 管理的入口，不会替你更改登录 Shell，也不会覆盖其余配置。
+Zsh 提供中文 `nyxhelp`、代理与包管理助手，并用插件实现行内建议、语法高亮、模糊补全和自动配对。
+启动时复用现有 Fastfetch 轮换；Kitty 显示图片 Logo，其他终端使用文字信息。
+项目助手提示保留中文；Shell 自身的语法错误仍由 Zsh 输出。
 
 配置采用原子部署。更新或切换形态时，部署器会保留你的私有改动。各应用主配置中
 预置了个人挂载文件（Niri、Kitty 均有），可以直接编辑，不会被部署覆盖；按名引用的文件

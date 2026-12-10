@@ -1,0 +1,7 @@
+#compdef nyxhelp
+
+_nyxhelp() {
+    _values '速查栏目' cli proxy pkg keys shell all
+}
+
+compdef _nyxhelp nyxhelp

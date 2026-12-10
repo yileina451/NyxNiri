@@ -1,0 +1,39 @@
+#compdef nyxuri
+
+_nyxuri() {
+    local -a commands
+    commands=(
+        'install:部署配置与依赖'
+        'update:更新源码与配置'
+        'on:启用插件'
+        'off:停用插件'
+        'list:查看插件状态'
+        'doctor:检查系统与插件'
+        'snapshot:管理配置快照'
+        'rollback:恢复配置快照'
+        'pkg:包管理'
+        'clean:清理缓存'
+        'deps:依赖管理'
+        'use:切换插件形态'
+        'theme:切换桌面主题'
+        'shell:管理桌面外壳'
+        'uninstall:卸载 Nyxuri'
+        'help:显示帮助'
+    )
+    if (( CURRENT == 2 )); then
+        _describe 'nyxuri 命令' commands
+        return
+    fi
+    case "$words[2]" in
+        install|deploy) _values '模式' full config ;;
+        pkg) _values '包操作' install upgrade remove search info installed ;;
+        theme) _values '主题操作' toggle dark light sync status ;;
+        snapshot|backup) _values '快照操作' list delete ;;
+        shell) _values '桌面外壳操作' get set switch status ;;
+        use) _values '形态操作' list slots slot save edit delete default ;;
+        off|disable) _values '选项' --cascade ;;
+        on|enable) _values '选项' --form ;;
+    esac
+}
+
+compdef _nyxuri nyxuri

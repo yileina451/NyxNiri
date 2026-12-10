@@ -133,6 +133,7 @@ DUR_FAST_SPATIAL_MS = 350
 DUR_EXIT_MS = 200
 
 PALETTE_PATH = "~/.cache/nyxuri/palette.toml"
+LEGACY_PALETTE_PATH = "~/.cache/nyxniri/palette.toml"
 NYXURI_PALETTE_PATH = PALETTE_PATH  # patch seam for tests
 
 # Starship (Catppuccin-compatible) key candidates per M3 role, first hit wins.
@@ -233,7 +234,16 @@ def _load_toml_palette(path):
 
 def _load_m3_palette(path=None):
     """Load native Nyxuri M3 palette (~/.cache/nyxuri/palette.toml)."""
-    return _load_toml_palette(path or NYXURI_PALETTE_PATH)
+    if path is not None:
+        return _load_toml_palette(path)
+
+    palette = _load_toml_palette(NYXURI_PALETTE_PATH)
+    if palette or NYXURI_PALETTE_PATH != PALETTE_PATH:
+        return palette
+
+    if os.path.isfile(os.path.expanduser(NYXURI_PALETTE_PATH)):
+        return palette
+    return _load_toml_palette(LEGACY_PALETTE_PATH)
 
 
 def build_tokens(raw=None):

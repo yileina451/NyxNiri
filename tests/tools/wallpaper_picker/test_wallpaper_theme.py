@@ -15,6 +15,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from tests.utils import TempEnv
+
 
 _THEME = Path(__file__).resolve().parents[3] / "plugins" / "noctalia" / "tools" / "wallpaper_picker" / "theme.py"
 
@@ -215,6 +217,29 @@ class TestNativeM3PaletteLoading(unittest.TestCase):
         self.assertEqual(colors["surface"], self.theme.hex_to_rgb("#131318"))
         self.assertEqual(colors["secondary"], self.theme.hex_to_rgb("#c6c3e9"))
         self.assertEqual(colors["outline_variant"], self.theme.hex_to_rgb("#474551"))
+
+    def test_reads_legacy_palette_when_current_palette_is_missing(self):
+        with TempEnv() as env:
+            legacy = env.home / ".cache" / "nyxniri" / "palette.toml"
+            legacy.parent.mkdir(parents=True)
+            legacy.write_text('primary = "#112233"\n', encoding="utf-8")
+
+            colors = self.theme._load_m3_palette()
+
+        self.assertEqual(colors["primary"], self.theme.hex_to_rgb("#112233"))
+
+    def test_current_palette_takes_precedence_over_legacy_palette(self):
+        with TempEnv() as env:
+            current = env.home / ".cache" / "nyxuri" / "palette.toml"
+            current.parent.mkdir(parents=True)
+            current.write_text('primary = "#112233"\n', encoding="utf-8")
+            legacy = env.home / ".cache" / "nyxniri" / "palette.toml"
+            legacy.parent.mkdir(parents=True)
+            legacy.write_text('primary = "#445566"\n', encoding="utf-8")
+
+            colors = self.theme._load_m3_palette()
+
+        self.assertEqual(colors["primary"], self.theme.hex_to_rgb("#112233"))
 
     def test_build_tokens_prioritizes_native_m3_over_starship(self):
         m3_content = (

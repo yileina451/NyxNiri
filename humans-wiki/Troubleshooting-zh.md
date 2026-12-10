@@ -21,7 +21,15 @@ enable_ddcutil = false
 
 旧版只要 `lspci` 里出现 NVIDIA，就会打开 `GBM_BACKEND=nvidia-drm` 和 `LIBVA_DRIVER_NAME=nvidia`。混合显卡笔记本的桌面仍在核显上合成，Chromium/Brave 却可能在独显硬解，再交回核显显示——少数视频就会把窗口画花。
 
-更新并重新部署 Nyxuri。默认配置不再指定 GPU 驱动，部署也不再根据 PCI 设备改写环境变量；PCI 列表不能确认实际负责渲染的 GPU。有特殊驱动需求时，在 `~/.config/niri/__custom__.kdl` 中自行配置。
+普通启动仍使用系统和 Niri 的默认选卡，不会把全局环境强行切到独显。笔记本内屏接在核显时，Niri 默认用核显渲染；PCI 列表本身不能确认当前实际使用哪块 GPU。
+
+只想让某个程序用独显时，直接用系统已有的启动方式：
+
+```bash
+prime-run <命令> [参数...]
+```
+
+Mesa 显卡可用 `DRI_PRIME=1 <命令> [参数...]`。这些方式只影响该程序及其子进程，不会改变默认选卡；具体效果取决于驱动和应用是否支持 PRIME offload。
 
 默认配置同时移除了旧的 `ELECTRON_OZONE_PLATFORM_HINT "auto"`，部分旧 Electron 应用可能改用 XWayland。正常部署会更新主配置，但不会清理个人覆盖、个人形态或历史快照，也不会改变现有会话环境；重新登录后再检查效果。
 

@@ -145,7 +145,7 @@ def _check_wallpapers(env) -> None:
         print(msg("doctor_err", text(f"壁纸目录不存在: {wp_dir}", f"Wallpapers directory is missing: {wp_dir}")))
 
 def _check_core_deps(env) -> None:
-    base_tools = (THEME_ENGINE, "fish", "starship")
+    base_tools = (THEME_ENGINE, "starship")
     missing = 0
     for cmd in base_tools:
         if not shutil.which(cmd):
@@ -290,20 +290,55 @@ def _check_orbit(env) -> None:
 
 def _check_shell(env) -> None:
     curr_shell = os.environ.get("SHELL", "")
-    if "fish" in curr_shell:
-        print(msg("doctor_ok", text(f"默认 Shell: fish ({curr_shell})", f"Default shell: fish ({curr_shell})")))
+    shell_name = Path(curr_shell).name
+    if shell_name in ("fish", "zsh") and shutil.which(shell_name):
+        print(msg("doctor_ok", text(
+            f"默认 Shell: {shell_name} ({curr_shell})",
+            f"Default shell: {shell_name} ({curr_shell})",
+        )))
     else:
         current = curr_shell or text("未知", "Unknown")
         print(msg("doctor_warn", text(
-            f"默认 Shell: {current}；可运行 chsh -s /usr/bin/fish 切换",
-            f"Default shell: {current}; use chsh -s /usr/bin/fish to switch",
+            f"默认 Shell: {current}；可在 Fish 与 Zsh 中选择并手动切换登录 Shell",
+            f"Default shell: {current}; choose Fish or Zsh and switch your login shell manually",
         )))
 
-def _check_fisher(env) -> None:
-    if (env.config_dir / "fish" / "fish_plugins").is_file():
-        print(msg("doctor_ok", text("Fisher: fish_plugins 已部署", "Fisher: fish_plugins is deployed")))
-    else:
-        print(msg("doctor_warn", text("Fisher: 缺少 ~/.config/fish/fish_plugins", "Fisher: ~/.config/fish/fish_plugins is missing")))
+def _check_shell_integrations(env) -> None:
+    from nyxuri.state.store import all_plugins
+
+    enabled = all_plugins()
+    fish_enabled = enabled.get("fish", {}).get("state") == "enabled"
+    zsh_enabled = enabled.get("zsh", {}).get("state") == "enabled"
+    if fish_enabled:
+        fish_plugins = env.config_dir / "fish" / "fish_plugins"
+        if fish_plugins.is_file():
+            print(msg("doctor_ok", text("Fish 插件集已部署", "Fish plugin set is deployed")))
+        else:
+            print(msg("doctor_warn", text(
+                "Fish 配置已启用，但缺少 fish_plugins",
+                "Fish config is enabled, but fish_plugins is missing",
+            )))
+    if zsh_enabled:
+        zshrc = env.home / ".zshrc"
+        try:
+            has_loader = zshrc.is_file() and (
+                "# >>> nyxuri-zsh-loader" in zshrc.read_text(encoding="utf-8")
+            )
+        except (OSError, UnicodeError) as error:
+            print(msg("doctor_warn", text(
+                f"无法检查 Zsh 启动入口: {error}",
+                f"Cannot inspect Zsh startup loader: {error}",
+            )))
+        else:
+            if has_loader:
+                print(msg("doctor_ok", text("Zsh 启动入口已接入", "Zsh startup loader is installed")))
+            else:
+                print(msg("doctor_warn", text(
+                    "Zsh 配置已启用，但 ~/.zshrc 缺少 Nyxuri 启动入口",
+                    "Zsh config is enabled, but ~/.zshrc has no Nyxuri startup loader",
+                )))
+    if not fish_enabled and not zsh_enabled:
+        print(msg("doctor_ok", text("未启用 Nyxuri Fish/Zsh 配置", "No Nyxuri Fish/Zsh config is enabled")))
 
 def _check_audio(env) -> None:
     if shutil.which("wpctl"):
@@ -539,7 +574,7 @@ DOCTOR_SECTIONS = [
         _check_portal_config,
     ]),
     ("doctor_sec_extensions", [
-        _check_fisher,
+        _check_shell_integrations,
         _check_fcitx_skin,
         _check_gtk_theme,
         _check_greeter,
@@ -622,7 +657,15 @@ def generate_bug_report() -> Optional[Path]:
 
     # Parallel collection of all subprocess-based info
     version_cmds = {}
-    tools_to_check = set((MAIN_WM, THEME_ENGINE, "fish", "starship", "kitty", "mpvpaper", "wpctl", "ddcutil", "brightnessctl", active_comp.id))
+    shell_name = Path(os.environ.get("SHELL", "")).name
+    shell_tools = {shell_name} if shell_name in ("fish", "zsh") else set()
+    tools_to_check = (
+        set((
+            MAIN_WM, THEME_ENGINE, "starship", "kitty", "mpvpaper",
+            "wpctl", "ddcutil", "brightnessctl", active_comp.id,
+        ))
+        | shell_tools
+    )
     for cmd in tools_to_check:
         if not shutil.which(cmd):
             continue

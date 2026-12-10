@@ -1,0 +1,8 @@
+schemaVersion = 1
+id = "zsh"
+kinds = ["config"]
+description = { zh = "Zsh 配置、补全与交互插件；启用时会向 ~/.zshrc 添加受管入口", en = "Zsh config, completions and interactive plugins; enabling adds a managed loader to ~/.zshrc" }
+packages = ["zsh", "zsh-autosuggestions", "zsh-completions", "fzf", "wl-clipboard"]
+packages_aur = ["fzf-tab-git", "zsh-autopair-git", "zsh-fast-syntax-highlighting"]
+post_install = "setup-zsh"
+post_remove = "remove-zsh"

@@ -222,6 +222,14 @@ en = """\n  {Colors.BOLD_CYAN}── Select components ──{Colors.RESET}
 zh = "{0}"
 en = "{0}"
 
+[master_item_shell_section]
+zh = "终端 Shell（二选一）"
+en = "Interactive shell (choose one)"
+
+[master_item_shell_config]
+zh = "{0} Shell 配置"
+en = "{0} shell config"
+
 [master_item_asset]
 zh = "壁纸包 {0}"
 en = "Wallpapers {0}"
@@ -1001,6 +1009,10 @@ en = """\n{Colors.BOLD_BLUE}:: Changes to apply:{Colors.RESET}"""
 [preflight_comp_config]
 zh = "  {Colors.BOLD_CYAN}- 配置:{Colors.RESET} {0} 项"
 en = "  {Colors.BOLD_CYAN}- Configs:{Colors.RESET} {0} item(s)"
+
+[preflight_shell_zsh]
+zh = "  {Colors.BOLD_CYAN}- Zsh:{Colors.RESET} 在 ~/.zshrc 接入 Nyxuri 配置并保留其余内容"
+en = "  {Colors.BOLD_CYAN}- Zsh:{Colors.RESET} add a Nyxuri loader to ~/.zshrc and preserve the rest"
 
 [preflight_comp_assets]
 zh = "  {Colors.BOLD_CYAN}- 下载:{Colors.RESET} 壁纸包"

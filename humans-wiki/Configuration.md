@@ -7,6 +7,7 @@ Nyxuri
     ├── fastfetch/              # system information
     ├── fcitx5-rime/            # dynamic Material You input skin & Rime config
     ├── fish/                   # shell aliases & functions
+    ├── zsh/                    # Zsh config, completions and interactive plugins
     ├── greeter/                # Noctalia Greeter login integration
     ├── kitty/                  # terminal emulator & opacity forms
     ├── mango/                  # MangoWM window manager & session scripts
@@ -19,6 +20,20 @@ Nyxuri
     ├── zed/                    # editor configuration
     └── …                       # nautilus qq steam and 15 more packages-only plugins
 ```
+
+Fish starts Fastfetch in interactive shells; its logo and quote rotate on each
+launch. `proxy_on` auto-detects local HTTP/SOCKS listeners when called without
+arguments, or accepts an explicit port/host:port, and syncs the session to D-Bus
+and systemd user services.
+
+On first install, choose Fish or Zsh; Nyxuri defaults to the current login shell.
+Updates can sync either shell config independently. Choosing Zsh adds a
+Nyxuri-managed loader to `~/.zshrc` without changing your login shell or
+replacing the rest of the file. Zsh includes the Chinese `nyxhelp`, proxy and
+package helpers, plus plugins for suggestions, syntax highlighting, fuzzy
+completion and auto-pairing. It reuses the existing rotating Fastfetch setup:
+Kitty shows image logos, while other terminals use text. Nyxuri's own helper
+messages remain Chinese; native syntax errors are emitted by Zsh.
 
 Configs deploy atomically, and your personal tweaks survive updates and form
 switches: each app's main config ships a personal mount file (Niri and Kitty both

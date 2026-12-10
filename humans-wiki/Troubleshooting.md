@@ -21,7 +21,15 @@ Hybrid GPU (AMD/Intel iGPU + NVIDIA dGPU) used to force NVIDIA video decode for 
 
 Nyxuri used to uncomment `GBM_BACKEND=nvidia-drm` and `LIBVA_DRIVER_NAME=nvidia` whenever `lspci` mentioned NVIDIA. On hybrid laptops the compositor stays on the iGPU, so Chromium/Brave can decode on NVIDIA and present on AMD/Intel — a few videos then corrupt the window.
 
-Update and redeploy Nyxuri. The default configuration no longer selects a GPU driver, and deployment no longer rewrites environment variables based on PCI devices. A PCI listing cannot identify the active rendering GPU. Put any driver settings you need in `~/.config/niri/__custom__.kdl`.
+Normal launches keep the system and Niri's default GPU selection; Nyxuri does not force the whole session onto the discrete GPU. When a laptop's internal display is connected to the integrated GPU, Niri uses that GPU by default. A PCI listing alone cannot identify the active renderer.
+
+To run one application on a discrete GPU, use the system-provided launcher:
+
+```bash
+prime-run <command> [arguments...]
+```
+
+For Mesa, use `DRI_PRIME=1 <command> [arguments...]`. These methods affect only that process and its children; they do not change default GPU selection, and depend on driver and application support for PRIME offload.
 
 The old `ELECTRON_OZONE_PLATFORM_HINT "auto"` setting has also been removed; some older Electron apps may use XWayland instead. Normal deployment updates the main configuration but leaves personal overrides, personal forms, historical snapshots, and the current session environment alone. Log out and back in before checking the result.
 

@@ -1056,7 +1056,7 @@ def welcome_probe_lines() -> List[str]:
         lines.append(msg("tui_welcome_env_nonarch"))
 
     conf = get_env().config_dir
-    probe_names = sorted(set(COMPOSITORS.keys()) | {"kitty", "fish", "noctalia"})
+    probe_names = sorted(set(COMPOSITORS.keys()) | {"kitty", "fish", "zsh", "noctalia"})
     existing = [name for name in probe_names if (conf / name).exists()]
     if existing:
         preview = ", ".join(existing[:4]) + ("…" if len(existing) > 4 else "")

@@ -3,6 +3,7 @@ schemaVersion = 1
 id = "fish"
 kinds = ["config"]
 description = { zh = "Fish Shell 配置与预设 Fisher 插件集", en = "Fish shell config with curated Fisher plugins" }
+packages = ["fish"]
 post_install = "install-fisher"
 post_remove = "remove-fisher"
 

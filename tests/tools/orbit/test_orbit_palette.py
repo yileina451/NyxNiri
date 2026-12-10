@@ -69,6 +69,27 @@ class TestOrbitPalette(unittest.TestCase):
             self.assertEqual(palette["surface"], (0.12, 0.13, 0.18))
             self.assertTrue(palette["is_dark"])
 
+    def test_reads_legacy_palette_when_current_palette_is_missing(self):
+        legacy = self._ctx.home / ".cache" / "nyxniri" / "palette.toml"
+        legacy.parent.mkdir(parents=True)
+        legacy.write_text('primary = "#123456"\nsurface = "#1a1a24"\n', encoding="utf-8")
+
+        palette = self.orbit_palette.load_material_palette()
+
+        self.assertEqual(palette["primary"], self.orbit_palette.hex_to_rgb("#123456"))
+
+    def test_current_palette_precedes_legacy_palette(self):
+        current = self._ctx.home / ".cache" / "nyxuri" / "palette.toml"
+        current.parent.mkdir(parents=True)
+        current.write_text('primary = "#123456"\nsurface = "#1a1a24"\n', encoding="utf-8")
+        legacy = self._ctx.home / ".cache" / "nyxniri" / "palette.toml"
+        legacy.parent.mkdir(parents=True)
+        legacy.write_text('primary = "#abcdef"\nsurface = "#1a1a24"\n', encoding="utf-8")
+
+        palette = self.orbit_palette.load_material_palette()
+
+        self.assertEqual(palette["primary"], self.orbit_palette.hex_to_rgb("#123456"))
+
 
 if __name__ == "__main__":
     unittest.main()

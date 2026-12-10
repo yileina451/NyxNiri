@@ -26,7 +26,7 @@ Nyxuri/
 │   │                 无面板时选择给默认值、y/n 走 readline）· steps/width（报告与排版）
 │   ├─ tui/           Textual 交互面板（软依赖 python-textual；裸 nyxuri 交接至此）
 │   └─ cli.py · translations.toml（双语文案）· launcher.sh
-├─ plugins/           蓝图 · 13 目录 = 13 真插件（KM4 + theme 共享模板池；wallpapers/theme 为 merge 共享生活区）
+├─ plugins/           蓝图 · 14 目录 = 14 真插件（KM4 + theme 共享模板池；wallpapers/theme 为 merge 共享生活区）
 ├─ shell/             自研 Quickshell 桌面（契约见 shell/AGENTS.md；`shell/plugins/` 为
 │                     shell 命名空间蓝图，12 个 runtime 插件，KM4）
 ├─ tests/             镜像源码树：deploy/ pkg/ state/ desktop/ installer/
@@ -42,6 +42,10 @@ system 管进程环境、包供给、双语、合成器与桌面副作用；ui �
 packaging 是开发者工具不进运行时。
 常用推荐软件供给面（catalog.toml → 18 个仅包声明插件 → `deps apps` 菜单）已随
 R0-2 步 5 处决：插件装包统一走 `nyxuri on <plugin>`。
+
+首次整装的 Fish/Zsh 配置使用单选组，默认匹配当前登录 Shell（未知时选 Fish）；
+更新时两个配置可分别同步。Zsh 启用钩子只向 `~/.zshrc` 接入受管 source 块，
+停用时只移除未被修改的块，不更改登录 Shell。
 
 ## 三个概念（用户面）
 

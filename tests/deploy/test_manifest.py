@@ -570,7 +570,7 @@ class TestRealRepoManifests(unittest.TestCase):
         # The shipped config plugins are all present. `theme` is a merge plugin
         # (shared living area) — it deploys only through the transaction's
         # no-clobber path and never joins the atomic batch.
-        for name in ("fastfetch", "fish", "kitty", "niri", "noctalia",
+        for name in ("fastfetch", "fish", "zsh", "kitty", "niri", "noctalia",
                      "starship", "xdg-desktop-portal", "zed", "mango",
                      "fcitx5-rime"):
             self.assertIn(name, deployable)

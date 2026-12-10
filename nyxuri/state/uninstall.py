@@ -74,7 +74,7 @@ def uninstall_nyxuri(mode: str = "") -> bool:
     # --- KM3: plugin switches replace the module checkboxes. Enabled plugins
     # with living-area side effects are offered through `off` (cascade off),
     # which vaults customs and wipes to white paper.
-    HOOK_PLUGINS = ("fcitx5-rime", "fish", "greeter", "noctalia")
+    HOOK_PLUGINS = ("fcitx5-rime", "fish", "greeter", "noctalia", "zsh")
     enabled_hooked = [
         uid for uid in HOOK_PLUGINS
         if uid in catalog.plugin_ids()
