@@ -12,6 +12,7 @@ import subprocess
 import time
 from typing import List, Optional, Sequence
 
+from nyxuri.system.env import log_msg
 from nyxuri.system.i18n import msg
 from nyxuri.system.width import ANSI_ESCAPE_RE
 from nyxuri.tui.app import (
@@ -258,6 +259,9 @@ class TuiBackend:
             return subprocess.CompletedProcess(argv, 130)
         if code:
             err_lines = kept[-TAIL_LINES:] or tail[-TAIL_LINES:]
+            log_msg("ERROR", f"Package command failed: {title} (exit {code})")
+            for line in err_lines:
+                log_msg("ERROR", f"{title}: {line}")
             if own_step_key and task is not None:
                 for line in err_lines:
                     task.post_step_line(own_step_key, line)

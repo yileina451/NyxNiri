@@ -603,9 +603,13 @@ class TestBackend(unittest.TestCase):
     def test_failed_tail_lands_in_the_record(self):
         argv = ["paru", "-S", "--noconfirm", "x"]
         self.backend.sudo_ready = True
-        with patch.object(self.backend, "_stream_tail", return_value=(1, ["error: target not found"])):
+        with patch.object(self.backend, "_stream_tail", return_value=(1, ["error: target not found"])), \
+                patch("nyxuri.tui.backend.log_msg") as log:
             self.assertEqual(self.backend.run(argv, 60).returncode, 1)
         self.assertIn("error: target not found", self.out.getvalue())
+        messages = [call.args[1] for call in log.call_args_list]
+        self.assertIn("Package command failed: paru · install x (exit 1)", messages)
+        self.assertIn("paru · install x: error: target not found", messages)
 
     def test_interactive_commands_suspend_tui(self):
         with patch("nyxuri.tui.backend.subprocess.run") as run:
