@@ -13,8 +13,7 @@ _LOGO_SUFFIXES = {".gif", ".jpeg", ".jpg", ".png", ".webp"}
 
 
 def _config_dir() -> Path:
-    home = Path.home()
-    return Path(os.environ.get("XDG_CONFIG_HOME", home / ".config")) / "fastfetch"
+    return Path.home() / ".config" / "fastfetch"
 
 
 def _cache_dir() -> Path:
@@ -114,33 +113,26 @@ def _next_item(mode: str, items: list[str]) -> str | None:
 
 
 def _start_fastfetch() -> int:
+    config_path = _config_dir() / "config.jsonc"
+    arguments = ["fastfetch", "--config", str(config_path)]
+
     if os.environ.get("TERM") == "linux":
-        arguments = ["fastfetch", "--logo", "none"]
+        arguments.extend(["--logo", "none"])
     else:
         try:
-            selected = _next_item("logo", _items("logo"))
+            has_logos = bool(_items("logo"))
         except OSError as error:
             print(f"[!] Fastfetch rotation failed: {error}", file=sys.stderr)
             return 1
 
-        if selected is None:
-            arguments = ["fastfetch"]
-        else:
+        if has_logos:
             logo_type = (
                 "kitty"
                 if os.environ.get("TERM") == "xterm-kitty"
                 or os.environ.get("KITTY_WINDOW_ID")
                 else "chafa"
             )
-            arguments = [
-                "fastfetch",
-                "--logo-type",
-                logo_type,
-                "--logo",
-                selected,
-                "--logo-height",
-                "18",
-            ]
+            arguments.extend(["--logo-type", logo_type])
 
     try:
         os.execvp(arguments[0], arguments)

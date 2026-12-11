@@ -257,11 +257,15 @@ function nyxhelp --description "Nyxuri Cheatsheet速查手册"
 end
 
 if status is-interactive
-    # No greeting
-    set fish_greeting
-
-    if command -q fastfetch
-        fastfetch
+    function fish_greeting
+        if command -q fastfetch
+            set -l fastfetch_start "$HOME/.config/fastfetch/rotate.py"
+            if test -f "$fastfetch_start"
+                python3 "$fastfetch_start" start
+            else
+                fastfetch
+            end
+        end
     end
 
     # Tab 智能自动补全：优先采纳灰色历史建议，无建议时触发 Tab 列表补全

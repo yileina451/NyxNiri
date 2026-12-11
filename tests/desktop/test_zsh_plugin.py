@@ -62,7 +62,7 @@ class TestZshStartupHook(unittest.TestCase):
         self.assertEqual(self.hook.install(), 0)
         installed = zshrc.read_text(encoding="utf-8")
         modified = installed.replace(
-            'source "${XDG_CONFIG_HOME:-$HOME/.config}/zsh/config.zsh"',
+            'source "$HOME/.config/zsh/config.zsh"',
             "source ~/custom.zsh",
         )
         zshrc.write_text(modified, encoding="utf-8")
@@ -71,6 +71,16 @@ class TestZshStartupHook(unittest.TestCase):
             self.assertEqual(self.hook.main("remove"), 1)
 
         self.assertEqual(zshrc.read_text(encoding="utf-8"), modified)
+
+    def test_install_uses_deployed_dot_config_when_xdg_is_overridden(self):
+        config_path = self.env.home / ".config" / "zsh" / "config.zsh"
+        with patch.dict(
+            "os.environ",
+            {"XDG_CONFIG_HOME": str(self.env.home / "custom-config")},
+        ):
+            _, resolved_config = self.hook._paths()
+
+        self.assertEqual(resolved_config, config_path)
 
 
 class TestZshDoctor(unittest.TestCase):

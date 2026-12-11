@@ -1,4 +1,4 @@
-NYXURI_ZSH_CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/zsh"
+NYXURI_ZSH_CONFIG_DIR="$HOME/.config/zsh"
 
 _nyxuri_heading() {
     printf '\033[1;35m  %s\033[0m\n' "$1"
@@ -341,8 +341,9 @@ if [[ -o interactive ]]; then
     if [[ "$TERM" != "linux" ]] && (( $+commands[starship] )); then
         eval "$(starship init zsh)"
     fi
-    if (( $+commands[fastfetch] )); then
-        python3 "${XDG_CONFIG_HOME:-$HOME/.config}/fastfetch/rotate.py" start
+    if (( $+commands[fastfetch] )) && [[ -z "${_nyxuri_fastfetch_started:-}" ]]; then
+        typeset -g _nyxuri_fastfetch_started=1
+        python3 "$HOME/.config/fastfetch/rotate.py" start
     fi
 
     alias clear='printf "\033[2J\033[3J\033[1;1H"'

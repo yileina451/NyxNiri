@@ -1,6 +1,6 @@
 #!/bin/bash
 
-CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/fastfetch"
+CONFIG_DIR="$HOME/.config/fastfetch"
 LOGO_DIR="$CONFIG_DIR/logos"
 STATE_FILE="$CONFIG_DIR/.logo_sequence"
 FIRST_FILE="$CONFIG_DIR/.logo_first"

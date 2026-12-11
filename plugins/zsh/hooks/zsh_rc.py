@@ -13,8 +13,8 @@ _START_RE = re.compile(
     r"^# >>> nyxuri-zsh-loader created=(0|1) separator=(0|1) >>>$"
 )
 _SOURCE_BLOCK = (
-    'if [[ -r "${XDG_CONFIG_HOME:-$HOME/.config}/zsh/config.zsh" ]]; then\n'
-    '    source "${XDG_CONFIG_HOME:-$HOME/.config}/zsh/config.zsh"\n'
+    'if [[ -r "$HOME/.config/zsh/config.zsh" ]]; then\n'
+    '    source "$HOME/.config/zsh/config.zsh"\n'
     "fi\n"
     f"{_END_MARKER}\n"
 )
@@ -26,8 +26,7 @@ class HookError(Exception):
 
 def _paths() -> tuple[Path, Path]:
     home = Path.home()
-    config_home = Path(os.environ.get("XDG_CONFIG_HOME", home / ".config"))
-    return home / ".zshrc", config_home / "zsh" / "config.zsh"
+    return home / ".zshrc", home / ".config" / "zsh" / "config.zsh"
 
 
 def _read(path: Path) -> tuple[str, bytes | None]:

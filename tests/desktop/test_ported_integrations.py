@@ -178,6 +178,48 @@ class TestFishProxyCommands(unittest.TestCase):
             ],
         )
 
+    def test_fastfetch_greeting_replaces_existing_greeting_without_double_run(self):
+        self._write_command("fastfetch", 'printf "%s\\n" "$*" >>"$FASTFETCH_COUNT"')
+        fastfetch_dir = self.ctx.home / ".config" / "fastfetch"
+        shutil.copytree(
+            _REPO / "plugins" / "fastfetch",
+            fastfetch_dir,
+            ignore=shutil.ignore_patterns("__pycache__"),
+        )
+        logos = fastfetch_dir / "logos"
+        logos.mkdir(exist_ok=True)
+        (logos / "one.png").write_bytes(b"")
+        count_file = self.ctx.home / "fastfetch-calls"
+        env = os.environ.copy()
+        env["PATH"] = f"{self.bin_dir}:/usr/bin:/bin"
+        env["FASTFETCH_COUNT"] = str(count_file)
+        env["TERM"] = "alacritty"
+        env["XDG_CONFIG_HOME"] = str(self.ctx.home / "custom-config")
+
+        script = (
+            "function fish_greeting\n"
+            "    fastfetch --system-greeting\n"
+            "end\n"
+            f'source "{_FISH_CONFIG}"\n'
+            "fish_greeting\n"
+        )
+        result = subprocess.run(
+            [
+                shutil.which("fish"),
+                "--no-config",
+                "--interactive",
+                "--command",
+                script,
+            ],
+            capture_output=True,
+            text=True,
+            timeout=15,
+            env=env,
+        )
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(len(count_file.read_text(encoding="utf-8").splitlines()), 1)
+
     def test_proxy_off_clears_desktop_environment(self):
         self._write_command("dbus-update-activation-environment", 'printf "%s\\n" "$@" >"$CALLS"')
         env = os.environ.copy()
@@ -257,6 +299,44 @@ class TestFishProxyCommands(unittest.TestCase):
                 )
 
 
+@unittest.skipUnless(shutil.which("zsh"), "zsh is required")
+class TestZshFastfetchStartup(unittest.TestCase):
+    def test_sourcing_zsh_config_twice_starts_fastfetch_once(self):
+        with TempEnv() as ctx:
+            config_dir = ctx.home / ".config" / "fastfetch"
+            shutil.copytree(
+                _REPO / "plugins" / "fastfetch",
+                config_dir,
+                ignore=shutil.ignore_patterns("__pycache__"),
+            )
+            bin_dir = ctx.home / "bin"
+            bin_dir.mkdir()
+            count_file = ctx.home / "fastfetch-calls"
+            fastfetch = bin_dir / "fastfetch"
+            fastfetch.write_text(
+                '#!/bin/sh\nprintf "%s\\n" "$*" >>"$FASTFETCH_COUNT"\n',
+                encoding="utf-8",
+            )
+            fastfetch.chmod(0o755)
+            env = os.environ.copy()
+            env["PATH"] = f"{bin_dir}{os.pathsep}{env['PATH']}"
+            env["FASTFETCH_COUNT"] = str(count_file)
+            env["TERM"] = "alacritty"
+            zsh_config = _REPO / "plugins" / "zsh" / "config.zsh"
+            command = f'source "{zsh_config}"; source "{zsh_config}"'
+
+            result = subprocess.run(
+                ["zsh", "-f", "-i", "-c", command],
+                capture_output=True,
+                text=True,
+                timeout=20,
+                env=env,
+            )
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(len(count_file.read_text(encoding="utf-8").splitlines()), 1)
+
+
 class TestFastfetchRotation(unittest.TestCase):
     def setUp(self):
         self.ctx = TempEnv()
@@ -273,51 +353,49 @@ class TestFastfetchRotation(unittest.TestCase):
             env=os.environ.copy(),
         )
 
-    def test_fastfetch_config_uses_xdg_paths_for_logo_and_quote_rotation(self):
+    def test_fastfetch_config_uses_the_deployed_config_path(self):
         config_path = _REPO / "plugins" / "fastfetch" / "config.jsonc"
         config = json.loads(config_path.read_text(encoding="utf-8"))
 
-        self.assertIn("XDG_CONFIG_HOME", config["logo"]["source"])
+        self.assertEqual(
+            config["logo"]["source"],
+            '$("$HOME/.config/fastfetch/random_logo.sh")',
+        )
         self.assertTrue(
             any(
                 module.get("type") == "command"
-                and "XDG_CONFIG_HOME" in module.get("text", "")
+                and "$HOME/.config/fastfetch/rotate.py" in module.get("text", "")
                 and 'rotate.py" quote' in module.get("text", "")
                 for module in config["modules"]
             )
         )
 
     @unittest.skipUnless(shutil.which("fastfetch"), "fastfetch is required")
-    def test_fastfetch_config_runs_logo_and_quote_rotation_from_custom_xdg_home(self):
-        xdg_config = self.ctx.home / "custom-config"
-        fastfetch_dir = xdg_config / "fastfetch"
+    def test_start_rotates_deployed_logos_when_xdg_config_home_is_overridden(self):
+        fastfetch_dir = self.config_dir
         shutil.copytree(
             _REPO / "plugins" / "fastfetch",
             fastfetch_dir,
             ignore=shutil.ignore_patterns("__pycache__"),
         )
         env = os.environ.copy()
-        env["XDG_CONFIG_HOME"] = str(xdg_config)
+        env["XDG_CONFIG_HOME"] = str(self.ctx.home / "custom-config")
         env["TERM"] = "xterm-256color"
 
         result = subprocess.run(
             [
-                "fastfetch",
-                "--config",
-                str(fastfetch_dir / "config.jsonc"),
-                "--show-errors",
+                sys.executable,
+                str(_FASTFETCH_ROTATE),
+                "start",
             ],
             capture_output=True,
+            text=True,
             timeout=30,
             env=env,
         )
-        stdout = result.stdout.decode("utf-8", errors="replace")
-        stderr = result.stderr.decode("utf-8", errors="replace")
 
-        self.assertEqual(result.returncode, 0, stderr)
-        self.assertNotIn("Failed to resolve logo source", stderr)
-        self.assertNotIn("command not found", stdout)
-        self.assertTrue((fastfetch_dir / ".logo_sequence").is_file())
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue((fastfetch_dir / ".logo_first").is_file())
 
     def _install_fake_fastfetch(self):
         fake_bin = self.ctx.home / "bin"
@@ -335,11 +413,13 @@ class TestFastfetchRotation(unittest.TestCase):
 
         return fake_bin, args_path
 
-    def _run_start(self, term, kitty_window_id=None):
+    def _run_start(self, term, kitty_window_id=None, xdg_config_home=None):
         fake_bin, args_path = self._install_fake_fastfetch()
         env = os.environ.copy()
         env["PATH"] = f"{fake_bin}{os.pathsep}{env['PATH']}"
         env["TERM"] = term
+        if xdg_config_home is not None:
+            env["XDG_CONFIG_HOME"] = str(xdg_config_home)
         if kitty_window_id is None:
             env.pop("KITTY_WINDOW_ID", None)
         else:
@@ -354,7 +434,7 @@ class TestFastfetchRotation(unittest.TestCase):
         )
         return result, args_path
 
-    def test_start_uses_chafa_for_alacritty_and_selects_one_logo(self):
+    def test_start_loads_the_deployed_config_and_uses_chafa_for_images(self):
         logos = self.config_dir / "logos"
         logos.mkdir(parents=True)
         for name in ("one.png", "two.png"):
@@ -363,16 +443,38 @@ class TestFastfetchRotation(unittest.TestCase):
         result, args_path = self._run_start("alacritty")
         self.assertEqual(result.returncode, 0, result.stderr)
         arguments = json.loads(args_path.read_text(encoding="utf-8"))
-        self.assertEqual(arguments[:2], ["--logo-type", "chafa"])
-        self.assertEqual(arguments[2], "--logo")
-        self.assertTrue(Path(arguments[3]).is_file())
-        self.assertEqual(arguments[4:], ["--logo-height", "18"])
-        state = json.loads(
-            (self.ctx.home / ".cache" / "nyxuri" / "fastfetch" / "logo.json").read_text(
-                encoding="utf-8"
-            )
+        self.assertEqual(
+            arguments,
+            [
+                "--config",
+                str(self.config_dir / "config.jsonc"),
+                "--logo-type",
+                "chafa",
+            ],
         )
-        self.assertEqual(len(state["remaining"]), 1)
+
+    def test_start_finds_deployed_logos_when_xdg_config_home_is_overridden(self):
+        logos = self.config_dir / "logos"
+        logos.mkdir(parents=True)
+        (logos / "one.png").write_bytes(b"")
+        custom_xdg = self.ctx.home / "separate-xdg-config"
+
+        result, args_path = self._run_start(
+            "alacritty",
+            xdg_config_home=custom_xdg,
+        )
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        arguments = json.loads(args_path.read_text(encoding="utf-8"))
+        self.assertEqual(
+            arguments,
+            [
+                "--config",
+                str(self.config_dir / "config.jsonc"),
+                "--logo-type",
+                "chafa",
+            ],
+        )
 
     def test_start_uses_kitty_protocol_when_kitty_is_detected(self):
         logos = self.config_dir / "logos"
@@ -381,21 +483,31 @@ class TestFastfetchRotation(unittest.TestCase):
         result, args_path = self._run_start("xterm-kitty")
         self.assertEqual(result.returncode, 0, result.stderr)
         arguments = json.loads(args_path.read_text(encoding="utf-8"))
-        self.assertEqual(arguments[:2], ["--logo-type", "kitty"])
-        self.assertEqual(arguments[2], "--logo")
+        self.assertEqual(
+            arguments,
+            [
+                "--config",
+                str(self.config_dir / "config.jsonc"),
+                "--logo-type",
+                "kitty",
+            ],
+        )
 
     def test_start_keeps_fastfetch_logo_disabled_on_linux_console(self):
         result, args_path = self._run_start("linux")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(
             json.loads(args_path.read_text(encoding="utf-8")),
-            ["--logo", "none"],
+            ["--config", str(self.config_dir / "config.jsonc"), "--logo", "none"],
         )
 
     def test_start_uses_default_fastfetch_logo_when_no_images_are_installed(self):
         result, args_path = self._run_start("alacritty")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(json.loads(args_path.read_text(encoding="utf-8")), [])
+        self.assertEqual(
+            json.loads(args_path.read_text(encoding="utf-8")),
+            ["--config", str(self.config_dir / "config.jsonc")],
+        )
 
     def test_logos_rotate_without_repeats_and_keep_state_in_cache(self):
         logos = self.config_dir / "logos"
@@ -477,15 +589,14 @@ class TestFastfetchRotation(unittest.TestCase):
         )
 
     @unittest.skipUnless(shutil.which("bash"), "bash is required")
-    def test_random_logo_script_uses_custom_xdg_config_home(self):
-        xdg_config = self.ctx.home / "custom config"
-        fastfetch_dir = xdg_config / "fastfetch"
+    def test_random_logo_script_uses_deployed_path_when_xdg_is_overridden(self):
+        fastfetch_dir = self.config_dir
         logos = fastfetch_dir / "logos"
         logos.mkdir(parents=True)
         (logos / "one.png").write_bytes(b"")
 
         env = os.environ.copy()
-        env["XDG_CONFIG_HOME"] = str(xdg_config)
+        env["XDG_CONFIG_HOME"] = str(self.ctx.home / "custom config")
         result = subprocess.run(
             ["bash", str(_FASTFETCH_RANDOM_LOGO)],
             capture_output=True,
@@ -497,7 +608,6 @@ class TestFastfetchRotation(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout.strip(), str(logos / "one.png"))
         self.assertTrue((fastfetch_dir / ".logo_first").is_file())
-        self.assertFalse((self.config_dir / ".logo_first").exists())
 
     @unittest.skipUnless(shutil.which("bash"), "bash is required")
     def test_random_logo_script_returns_failure_when_no_images_exist(self):
