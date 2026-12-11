@@ -8,6 +8,11 @@ from typing import Dict, List, Optional
 
 from nyxuri.system.compositors import COMPOSITORS, detect_preferred_wm
 from nyxuri.system.env import get_env, log_msg
+from nyxuri.system.login_shell import (
+    SUPPORTED_LOGIN_SHELLS,
+    current_login_shell,
+    switch_login_shell,
+)
 from nyxuri.system.steps import describe_steps
 from nyxuri.deploy import (
     config_item_dest,
@@ -40,12 +45,12 @@ from nyxuri.system.steps import format_steps
 from nyxuri.deploy.atomic import CarryPolicy
 
 _ORIG_IS_DEP_INSTALLED = is_dep_installed
-SHELL_CONFIGS = ("fish", "zsh")
+SHELL_CONFIGS = SUPPORTED_LOGIN_SHELLS
 
 
 def _default_shell_plugin() -> str:
-    """Keep the current login shell when supported; otherwise preserve Fish defaults."""
-    shell = os.path.basename(os.environ.get("SHELL", ""))
+    """Prefer the shell recorded for this account; otherwise preserve Fish defaults."""
+    shell = os.path.basename(current_login_shell())
     return shell if shell in SHELL_CONFIGS else "fish"
 
 
@@ -140,9 +145,10 @@ def build_master_component_entries(is_update: bool = False, mode: str = "full") 
         preferred_shell = _default_shell_plugin()
         for item in shell_items:
             m = manifests.get(item)
+            label_key = "master_item_shell_default" if not is_update else "master_item_shell_config"
             entries.append(CheckboxEntry(
                 key=f"config_{item}",
-                label=msg("master_item_shell_config", item),
+                label=msg(label_key, item),
                 checked=is_update or item == preferred_shell,
                 radio_group=None if is_update else "shell",
                 note=m.summary() if m is not None else "",
@@ -209,6 +215,8 @@ def _phase_preflight_check(
     chosen_configs: List[str],
     do_wallpapers: bool,
     do_backup: bool,
+    *,
+    change_login_shell: bool = False,
 ) -> None:
     """Pre-flight checklist & upfront sudo access validation."""
     needs_sudo = mode == "full" or _configs_need_root(chosen_configs)
@@ -217,6 +225,9 @@ def _phase_preflight_check(
     print(msg("preflight_comp_config", len(chosen_configs)))
     if "zsh" in chosen_configs:
         print(msg("preflight_shell_zsh"))
+    selected_shells = [item for item in chosen_configs if item in SHELL_CONFIGS]
+    if change_login_shell and len(selected_shells) == 1:
+        print(msg("preflight_login_shell", selected_shells[0]))
     if do_wallpapers:
         print(msg("preflight_comp_assets"))
     if mode == "full":
@@ -438,10 +449,12 @@ def install_configs_workflow(
         print(msg("distro_unsupported_hint"))
         return False
     if selection is not None:
+        explicit_shell_choice = True
         chosen_configs = list(selection.get("configs") or [])
         do_wallpapers = bool(selection.get("wallpapers"))
         do_backup = bool(selection.get("backup"))
     elif sys.stdin.isatty():
+        explicit_shell_choice = True
         chosen_dict = run_master_component_menu(is_update=False, mode=mode)
         if not chosen_dict:
             print(msg("install_cancelled"))
@@ -461,6 +474,7 @@ def install_configs_workflow(
             item for item in all_items
             if item not in COMPOSITORS or item == preferred_wm
         ])
+        explicit_shell_choice = False
         do_wallpapers = not wallpapers_pack_present()
         do_backup = False
 
@@ -472,7 +486,13 @@ def install_configs_workflow(
         chosen_configs = [c for c in chosen_configs if c not in COMPOSITORS or c == chosen_wm]
 
     if selection is None:
-        _phase_preflight_check(mode, chosen_configs, do_wallpapers, do_backup)
+        _phase_preflight_check(
+            mode,
+            chosen_configs,
+            do_wallpapers,
+            do_backup,
+            change_login_shell=explicit_shell_choice,
+        )
 
     # Step counting
     steps = 1
@@ -562,6 +582,15 @@ def install_configs_workflow(
             failed_items.append(uid)
         if uid == "wallpapers":
             wallpaper_ok = bool(steps_res) and all(s.ok for s in steps_res)
+
+    selected_shells = [item for item in chosen_configs if item in SHELL_CONFIGS]
+    if (
+        explicit_shell_choice
+        and len(selected_shells) == 1
+        and selected_shells[0] in plugins_to_enable
+        and selected_shells[0] not in failed_items
+    ):
+        switch_login_shell(selected_shells[0])
 
     if not failed_items and plugins_to_enable:
         from nyxuri.state import store

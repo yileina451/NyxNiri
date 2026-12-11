@@ -83,6 +83,19 @@ class TestDoctorShellRuntime(unittest.TestCase):
         self.assertIn("[✗]", out)
         self.assertIn("fatal qml error", out)
 
+    def test_shell_check_reads_account_login_shell(self):
+        from nyxuri.system.doctor import _check_shell
+
+        buf = io.StringIO()
+        with patch(
+            "nyxuri.system.login_shell.current_login_shell",
+            return_value="/usr/bin/zsh",
+        ), patch("nyxuri.system.doctor.shutil.which", return_value="/usr/bin/zsh"), \
+             contextlib.redirect_stdout(buf):
+            _check_shell(self._ctx.env)
+
+        self.assertIn("zsh", buf.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main()

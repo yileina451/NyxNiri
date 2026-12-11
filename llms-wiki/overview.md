@@ -43,9 +43,12 @@ packaging 是开发者工具不进运行时。
 常用推荐软件供给面（catalog.toml → 18 个仅包声明插件 → `deps apps` 菜单）已随
 R0-2 步 5 处决：插件装包统一走 `nyxuri on <plugin>`。
 
-首次整装的 Fish/Zsh 配置使用单选组，默认匹配当前登录 Shell（未知时选 Fish）；
-更新时两个配置可分别同步。Zsh 启用钩子只向 `~/.zshrc` 接入受管 source 块，
-停用时只移除未被修改的块，不更改登录 Shell。
+首次整装的 Fish/Zsh 配置使用单选组，默认匹配账户记录的登录 Shell（未知时选 Fish）；
+用户在交互安装器中明确选择并成功部署后，安装器会把默认登录 Shell 切到所选的 Fish 或
+Zsh（`chsh`，重新登录后生效），因此再次运行安装器并选择 Fish 可切回。非交互安装不会
+擅自切换 Shell。更新时两个配置可分别同步而不切换登录 Shell；
+直接 `nyxuri on/off fish|zsh` 只管理配置，也不切换登录 Shell。Zsh 启用钩子只向
+`~/.zshrc` 接入受管 source 块，停用时只移除未被修改的块。
 
 ## 三个概念（用户面）
 

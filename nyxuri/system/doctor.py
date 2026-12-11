@@ -289,7 +289,9 @@ def _check_orbit(env) -> None:
         print(msg("doctor_warn", text("Orbit: 缺少 GtkLayerShell Python 绑定", "Orbit: GtkLayerShell Python bindings are missing")))
 
 def _check_shell(env) -> None:
-    curr_shell = os.environ.get("SHELL", "")
+    from nyxuri.system.login_shell import current_login_shell
+
+    curr_shell = current_login_shell()
     shell_name = Path(curr_shell).name
     if shell_name in ("fish", "zsh") and shutil.which(shell_name):
         print(msg("doctor_ok", text(
@@ -299,8 +301,8 @@ def _check_shell(env) -> None:
     else:
         current = curr_shell or text("未知", "Unknown")
         print(msg("doctor_warn", text(
-            f"默认 Shell: {current}；可在 Fish 与 Zsh 中选择并手动切换登录 Shell",
-            f"Default shell: {current}; choose Fish or Zsh and switch your login shell manually",
+            f"默认登录 Shell: {current}；运行 nyxuri install config 并选择 Fish 或 Zsh 可切换",
+            f"Default login shell: {current}; run nyxuri install config and choose Fish or Zsh to switch",
         )))
 
 def _check_shell_integrations(env) -> None:

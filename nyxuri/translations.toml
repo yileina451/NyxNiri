@@ -230,6 +230,10 @@ en = "Interactive shell (choose one)"
 zh = "{0} Shell 配置"
 en = "{0} shell config"
 
+[master_item_shell_default]
+zh = "{0} Shell 配置（并设为默认登录 Shell）"
+en = "{0} shell config (also set as the default login shell)"
+
 [master_item_asset]
 zh = "壁纸包 {0}"
 en = "Wallpapers {0}"
@@ -1013,6 +1017,34 @@ en = "  {Colors.BOLD_CYAN}- Configs:{Colors.RESET} {0} item(s)"
 [preflight_shell_zsh]
 zh = "  {Colors.BOLD_CYAN}- Zsh:{Colors.RESET} 在 ~/.zshrc 接入 Nyxuri 配置并保留其余内容"
 en = "  {Colors.BOLD_CYAN}- Zsh:{Colors.RESET} add a Nyxuri loader to ~/.zshrc and preserve the rest"
+
+[preflight_login_shell]
+zh = "  {Colors.BOLD_CYAN}- 登录 Shell:{Colors.RESET} 安装成功后切换为 {0}，可能需要输入当前用户密码；重新登录后生效"
+en = "  {Colors.BOLD_CYAN}- Login shell:{Colors.RESET} switch to {0} after installation; a password may be required and takes effect at next login"
+
+[login_shell_program_missing]
+zh = "[!] 未找到 {0}，配置已部署但默认登录 Shell 未切换"
+en = "[!] {0} was not found; config was deployed but the default login shell was not changed"
+
+[login_shell_chsh_missing]
+zh = "[!] 未找到 chsh，配置已部署但默认登录 Shell 未切换"
+en = "[!] chsh was not found; config was deployed but the default login shell was not changed"
+
+[login_shell_already_set]
+zh = "[•] 默认登录 Shell 已是 {0}"
+en = "[•] Default login shell is already {0}"
+
+[login_shell_switching]
+zh = "[•] 正在将默认登录 Shell 切换为 {0}；系统可能会要求输入当前用户密码"
+en = "[•] Switching the default login shell to {0}; the system may ask for your current password"
+
+[login_shell_switch_failed]
+zh = "[!] 切换默认登录 Shell 到 {0} 失败（{1}）；配置已部署，但登录 Shell 未改变"
+en = "[!] Could not switch the default login shell to {0} ({1}); config was deployed but the login shell was not changed"
+
+[login_shell_switched]
+zh = "[✓] 默认登录 Shell 已切换为 {0}；重新登录后生效"
+en = "[✓] Default login shell changed to {0}; it takes effect at next login"
 
 [preflight_comp_assets]
 zh = "  {Colors.BOLD_CYAN}- 下载:{Colors.RESET} 壁纸包"
