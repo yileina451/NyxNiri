@@ -13,6 +13,33 @@ STATE_DIR = os.path.expanduser("~/.local/state/noctalia/mpvpaper")
 ASSIGNMENTS_FILE = os.path.join(STATE_DIR, "assignments.json")
 
 
+def _set_noctalia_wallpaper(path: str) -> bool:
+    """Set Noctalia's wallpaper and report command failures to the caller."""
+    command = ["noctalia", "msg", "wallpaper-set", path]
+    try:
+        result = subprocess.run(
+            command,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.PIPE,
+            text=True,
+            timeout=10,
+            check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired) as e:
+        print(f"Error setting Noctalia wallpaper: {e}", file=sys.stderr)
+        return False
+
+    if result.returncode != 0:
+        detail = (result.stderr or "").strip()
+        suffix = f": {detail}" if detail else ""
+        print(
+            f"Error setting Noctalia wallpaper (exit {result.returncode}){suffix}",
+            file=sys.stderr,
+        )
+        return False
+    return True
+
+
 def _clear_mpvpaper():
     """Cleanly terminate running mpvpaper instances and wait for process exit."""
     try:
@@ -61,8 +88,7 @@ def apply_static_wallpaper(path: str) -> bool:
         _clear_mpvpaper()
 
         # 4. Apply through Noctalia so it can refresh the palette and wallpaper layer
-        subprocess.Popen(["noctalia", "msg", "wallpaper-set", path], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        return True
+        return _set_noctalia_wallpaper(path)
     except Exception as e:
         print(f"Error applying static wallpaper: {e}", file=sys.stderr)
         return False
@@ -80,7 +106,7 @@ def apply_dynamic_wallpaper(video_path: str, thumb_path: str = None) -> bool:
 
         # 3. If thumbnail is available, set it as Noctalia wallpaper for instant theme sync
         if thumb_path and os.path.isfile(thumb_path):
-            subprocess.run(["noctalia", "msg", "wallpaper-set", thumb_path], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
+            _set_noctalia_wallpaper(thumb_path)
 
         # 4. Launch mpvpaper with isolated config, auto-pause, and Noctalia lua sync hook
         hook_script = os.path.expanduser("~/.config/noctalia/mpv-hook.lua")
