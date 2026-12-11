@@ -350,11 +350,7 @@ if [[ -o interactive ]]; then
         eval "$(starship init zsh)"
     fi
     if (( $+commands[fastfetch] )); then
-        if [[ "$TERM" == "xterm-kitty" || -n "${KITTY_WINDOW_ID:-}" ]]; then
-            fastfetch
-        else
-            fastfetch --logo none
-        fi
+        python3 "${XDG_CONFIG_HOME:-$HOME/.config}/fastfetch/rotate.py" start
     fi
 
     alias clear='printf "\033[2J\033[3J\033[1;1H"'

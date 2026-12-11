@@ -57,10 +57,11 @@ class TestGenDeps(unittest.TestCase):
         # portal plugin all surface as optdepends with their plugin label.
         for pkg in ("kitty", "niri", "fish", "fastfetch", "noctalia",
                     "python-gobject", "gtk-layer-shell", "wl-clipboard",
-                    "xdg-desktop-portal", "starship"):
+                    "xdg-desktop-portal", "starship", "chafa"):
             self.assertIn(pkg, self.opt_names)
         labels = dict(self.optdepends)
         self.assertEqual(labels["niri"], "niri")
+        self.assertEqual(labels["chafa"], "fastfetch")
         self.assertEqual(labels["python-gobject"], "noctalia")
         self.assertEqual(labels["python-cairo"], "noctalia")
         self.assertEqual(labels["xdg-desktop-portal"], "XDG Portals")

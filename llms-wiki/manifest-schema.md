@@ -175,7 +175,9 @@ order = 30
 edge = "Bar.qml"
 ```
 
-fastfetch **不写 manifest**（目录名 = 包名 = 二进制名 = 无例外），全默认即对。
+`plugins/fastfetch/manifest.toml` 显式声明 `chafa`：Fastfetch 的非 Kitty 图片渲染
+需要 `libchafa`，启用插件时必须同时安装 `fastfetch` 与 `chafa`。其余默认包名等
+目录名的插件仍不写 manifest。
 
 ## 可选插件（optional 轴，全部来自插件 manifest）
 

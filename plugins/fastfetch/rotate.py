@@ -113,10 +113,50 @@ def _next_item(mode: str, items: list[str]) -> str | None:
         return selected
 
 
+def _start_fastfetch() -> int:
+    if os.environ.get("TERM") == "linux":
+        arguments = ["fastfetch", "--logo", "none"]
+    else:
+        try:
+            selected = _next_item("logo", _items("logo"))
+        except OSError as error:
+            print(f"[!] Fastfetch rotation failed: {error}", file=sys.stderr)
+            return 1
+
+        if selected is None:
+            arguments = ["fastfetch"]
+        else:
+            logo_type = (
+                "kitty"
+                if os.environ.get("TERM") == "xterm-kitty"
+                or os.environ.get("KITTY_WINDOW_ID")
+                else "chafa"
+            )
+            arguments = [
+                "fastfetch",
+                "--logo-type",
+                logo_type,
+                "--logo",
+                selected,
+                "--logo-height",
+                "18",
+            ]
+
+    try:
+        os.execvp(arguments[0], arguments)
+    except OSError as error:
+        print(f"[!] Fastfetch launch failed: {error}", file=sys.stderr)
+        return 127
+
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     arguments = sys.argv[1:] if argv is None else argv
+    if arguments == ["start"]:
+        return _start_fastfetch()
     if len(arguments) != 1 or arguments[0] not in {"logo", "quote"}:
-        print("usage: rotate.py {logo|quote}", file=sys.stderr)
+        print("usage: rotate.py {logo|quote|start}", file=sys.stderr)
         return 2
 
     mode = arguments[0]
