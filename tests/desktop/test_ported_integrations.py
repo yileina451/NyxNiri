@@ -273,17 +273,51 @@ class TestFastfetchRotation(unittest.TestCase):
             env=os.environ.copy(),
         )
 
-    def test_fastfetch_config_keeps_quote_rotation_and_launcher_owns_logo(self):
+    def test_fastfetch_config_uses_xdg_paths_for_logo_and_quote_rotation(self):
         config_path = _REPO / "plugins" / "fastfetch" / "config.jsonc"
         config = json.loads(config_path.read_text(encoding="utf-8"))
 
-        self.assertNotIn("logo", config)
+        self.assertIn("XDG_CONFIG_HOME", config["logo"]["source"])
         self.assertTrue(
             any(
-                module.get("type") == "command" and 'rotate.py" quote' in module.get("text", "")
+                module.get("type") == "command"
+                and "XDG_CONFIG_HOME" in module.get("text", "")
+                and 'rotate.py" quote' in module.get("text", "")
                 for module in config["modules"]
             )
         )
+
+    @unittest.skipUnless(shutil.which("fastfetch"), "fastfetch is required")
+    def test_fastfetch_config_runs_logo_and_quote_rotation_from_custom_xdg_home(self):
+        xdg_config = self.ctx.home / "custom-config"
+        fastfetch_dir = xdg_config / "fastfetch"
+        shutil.copytree(
+            _REPO / "plugins" / "fastfetch",
+            fastfetch_dir,
+            ignore=shutil.ignore_patterns("__pycache__"),
+        )
+        env = os.environ.copy()
+        env["XDG_CONFIG_HOME"] = str(xdg_config)
+        env["TERM"] = "xterm-256color"
+
+        result = subprocess.run(
+            [
+                "fastfetch",
+                "--config",
+                str(fastfetch_dir / "config.jsonc"),
+                "--show-errors",
+            ],
+            capture_output=True,
+            timeout=30,
+            env=env,
+        )
+        stdout = result.stdout.decode("utf-8", errors="replace")
+        stderr = result.stderr.decode("utf-8", errors="replace")
+
+        self.assertEqual(result.returncode, 0, stderr)
+        self.assertNotIn("Failed to resolve logo source", stderr)
+        self.assertNotIn("command not found", stdout)
+        self.assertTrue((fastfetch_dir / ".logo_sequence").is_file())
 
     def _install_fake_fastfetch(self):
         fake_bin = self.ctx.home / "bin"
@@ -400,11 +434,70 @@ class TestFastfetchRotation(unittest.TestCase):
         first_cycle = [select_logo() for _ in range(3)]
         first_file = self.config_dir / ".logo_first"
         self.assertEqual(len(set(first_cycle)), 3)
-        self.assertEqual(first_file.read_text(encoding="utf-8").strip(), first_cycle[0])
+        self.assertEqual(
+            first_file.read_text(encoding="utf-8").strip(),
+            Path(first_cycle[0]).name,
+        )
 
         second_cycle = [select_logo() for _ in range(3)]
         self.assertEqual(len(set(second_cycle)), 3)
         self.assertNotEqual(first_cycle[0], second_cycle[0])
+
+    @unittest.skipUnless(shutil.which("bash"), "bash is required")
+    def test_random_logo_script_reuses_absolute_state_from_another_home(self):
+        logos = self.config_dir / "logos"
+        logos.mkdir(parents=True)
+        for name in ("one.png", "two.webp"):
+            (logos / name).write_bytes(b"")
+        (self.config_dir / ".logo_sequence").write_text(
+            "/old-computer/.config/fastfetch/logos/one.png\n"
+            "/old-computer/.config/fastfetch/logos/two.webp\n",
+            encoding="utf-8",
+        )
+        (self.config_dir / ".logo_first").write_text(
+            "/old-computer/.config/fastfetch/logos/two.webp\n",
+            encoding="utf-8",
+        )
+
+        result = subprocess.run(
+            ["bash", str(_FASTFETCH_RANDOM_LOGO)],
+            capture_output=True,
+            text=True,
+            timeout=10,
+            env=os.environ.copy(),
+        )
+
+        selected = Path(result.stdout.strip())
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue(selected.is_file())
+        self.assertEqual(selected.parent, logos)
+        self.assertEqual(
+            (self.config_dir / ".logo_sequence").read_text(encoding="utf-8").strip(),
+            "two.webp",
+        )
+
+    @unittest.skipUnless(shutil.which("bash"), "bash is required")
+    def test_random_logo_script_uses_custom_xdg_config_home(self):
+        xdg_config = self.ctx.home / "custom config"
+        fastfetch_dir = xdg_config / "fastfetch"
+        logos = fastfetch_dir / "logos"
+        logos.mkdir(parents=True)
+        (logos / "one.png").write_bytes(b"")
+
+        env = os.environ.copy()
+        env["XDG_CONFIG_HOME"] = str(xdg_config)
+        result = subprocess.run(
+            ["bash", str(_FASTFETCH_RANDOM_LOGO)],
+            capture_output=True,
+            text=True,
+            timeout=10,
+            env=env,
+        )
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.strip(), str(logos / "one.png"))
+        self.assertTrue((fastfetch_dir / ".logo_first").is_file())
+        self.assertFalse((self.config_dir / ".logo_first").exists())
 
     @unittest.skipUnless(shutil.which("bash"), "bash is required")
     def test_random_logo_script_returns_failure_when_no_images_exist(self):

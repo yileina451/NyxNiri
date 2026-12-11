@@ -1,27 +1,42 @@
-#!/usr/bin/env bash
+#!/bin/bash
 
-LOGO_DIR="$HOME/.config/fastfetch/logos"
-STATE_FILE="$HOME/.config/fastfetch/.logo_sequence"
-FIRST_FILE="$HOME/.config/fastfetch/.logo_first"
+CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/fastfetch"
+LOGO_DIR="$CONFIG_DIR/logos"
+STATE_FILE="$CONFIG_DIR/.logo_sequence"
+FIRST_FILE="$CONFIG_DIR/.logo_first"
 
+# 获取所有图片（按文件名排序，保证一致性）
 all_pics=()
 while IFS= read -r -d '' file; do
-    all_pics+=("$file")
+    all_pics+=("${file##*/}")
 done < <(find "$LOGO_DIR" -maxdepth 1 -type f \( -iname "*.png" -o -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.gif" -o -iname "*.webp" \) -print0 2>/dev/null | sort -z)
 
 if [ ${#all_pics[@]} -eq 0 ]; then
-    exit 1
+    exit 1   # 无图片，fastfetch 使用默认
 fi
 
+# 读取剩余列表
 remaining_pics=()
 if [ -f "$STATE_FILE" ] && [ -s "$STATE_FILE" ]; then
-    mapfile -t remaining_pics < "$STATE_FILE"
+    mapfile -t stored_pics < "$STATE_FILE"
+    for stored in "${stored_pics[@]}"; do
+        name="${stored##*/}"
+        for pic in "${all_pics[@]}"; do
+            if [ "$pic" = "$name" ]; then
+                remaining_pics+=("$name")
+                break
+            fi
+        done
+    done
 fi
 
+# 如果剩余列表为空（首次运行或轮完一轮），重新打乱并检查首图重复
+new_cycle=0
 if [ ${#remaining_pics[@]} -eq 0 ]; then
     first=""
     if [ -f "$FIRST_FILE" ]; then
         read -r first < "$FIRST_FILE"
+        first="${first##*/}"
     fi
 
     shuffle() {
@@ -32,39 +47,17 @@ if [ ${#remaining_pics[@]} -eq 0 ]; then
         fi
     }
 
-    attempts=0
-    max_attempts=5
-    while true; do
-        mapfile -t candidate < <(shuffle "${all_pics[@]}")
-        if [ ${#candidate[@]} -eq 0 ]; then
-            candidate=("${all_pics[@]}")
-        fi
-        if [ -n "$first" ] && [ "${candidate[0]}" = "$first" ]; then
-            if [ ${#candidate[@]} -gt 1 ]; then
-                temp="${candidate[0]}"
-                candidate[0]="${candidate[1]}"
-                candidate[1]="$temp"
-                if [ "${candidate[0]}" = "$first" ] && [ ${#candidate[@]} -gt 2 ]; then
-                    temp="${candidate[0]}"
-                    candidate[0]="${candidate[2]}"
-                    candidate[2]="$temp"
-                fi
-            fi
-            if [ "${candidate[0]}" = "$first" ] && [ ${#candidate[@]} -eq 1 ]; then
-                :
-            else
-                break
-            fi
-        else
-            break
-        fi
-        attempts=$((attempts + 1))
-        if [ $attempts -ge $max_attempts ]; then
-            break
-        fi
-    done
+    mapfile -t candidate < <(shuffle "${all_pics[@]}")
+    if [ ${#candidate[@]} -eq 0 ]; then
+        candidate=("${all_pics[@]}")
+    fi
+    if [ -n "$first" ] && [ ${#candidate[@]} -gt 1 ] && [ "${candidate[0]}" = "$first" ]; then
+        temp="${candidate[0]}"
+        candidate[0]="${candidate[1]}"
+        candidate[1]="$temp"
+    fi
     remaining_pics=("${candidate[@]}")
-    printf '%s\n' "${remaining_pics[0]}" > "$FIRST_FILE"
+    new_cycle=1
 fi
 
 selected="${remaining_pics[0]}"
@@ -76,4 +69,8 @@ else
     printf "%s\n" "${new_remaining[@]}" > "$STATE_FILE"
 fi
 
-echo "$selected"
+if [ "$new_cycle" -eq 1 ]; then
+    printf "%s\n" "$selected" > "$FIRST_FILE"
+fi
+
+printf "%s/%s\n" "$LOGO_DIR" "$selected"

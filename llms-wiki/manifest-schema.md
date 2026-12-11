@@ -177,7 +177,9 @@ edge = "Bar.qml"
 
 `plugins/fastfetch/manifest.toml` 显式声明 `chafa`：Fastfetch 的非 Kitty 图片渲染
 需要 `libchafa`，启用插件时必须同时安装 `fastfetch` 与 `chafa`。其余默认包名等
-目录名的插件仍不写 manifest。
+目录名的插件仍不写 manifest。Fastfetch 图片轮播使用 `${XDG_CONFIG_HOME:-$HOME/.config}` 下的
+图片目录，并将相对文件名形式的轮播状态保存在同一配置目录，便于迁移到不同 HOME；语录使用
+该配置目录中的 `quotes.txt`，轮播状态保存在 `${XDG_CACHE_HOME:-$HOME/.cache}/nyxuri/fastfetch`。
 
 ## 可选插件（optional 轴，全部来自插件 manifest）
 
