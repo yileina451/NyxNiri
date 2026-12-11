@@ -54,7 +54,7 @@ _nyxhelp_render() {
             ;;
         shell)
             _nyxuri_heading "终端补全与 fzf"
-            _nyxuri_help_row "Tab" "采纳行内建议，或触发补全"
+            _nyxuri_help_row "Tab" "触发补全；多个候选时显示列表"
             _nyxuri_help_row "Ctrl + R" "用 fzf 搜索历史命令"
             _nyxuri_help_row "Ctrl + Alt + F" "用 fzf 查找文件"
             _nyxuri_help_row "Ctrl + V" "粘贴系统剪贴板"
@@ -282,6 +282,8 @@ un() {
 
 if [[ -o interactive ]]; then
     setopt AUTO_CD HIST_IGNORE_ALL_DUPS HIST_SAVE_NO_DUPS SHARE_HISTORY
+    setopt AUTO_LIST
+    unsetopt LIST_AMBIGUOUS
     HISTSIZE=10000
     SAVEHIST=10000
     HISTFILE="${XDG_STATE_HOME:-$HOME/.local/state}/zsh/history"
@@ -319,16 +321,6 @@ if [[ -o interactive ]]; then
         /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh || true
     _nyxuri_load_plugin "fast-syntax-highlighting" \
         /usr/share/zsh/plugins/fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh || true
-
-    _nyxuri_smart_tab() {
-        if [[ -n "$POSTDISPLAY" ]] && (( $+widgets[autosuggest-accept] )); then
-            zle autosuggest-accept
-        else
-            zle expand-or-complete
-        fi
-    }
-    zle -N _nyxuri_smart_tab
-    bindkey '^I' _nyxuri_smart_tab
 
     _nyxuri_paste_clipboard() {
         local clipboard

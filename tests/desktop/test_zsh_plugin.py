@@ -91,6 +91,16 @@ class TestZshDoctor(unittest.TestCase):
         self.assertNotIn("Fish", output.getvalue())
 
 
+class TestZshTabCompletion(unittest.TestCase):
+    def test_tab_keeps_completion_binding_and_lists_ambiguous_matches(self):
+        source = (ROOT / "plugins" / "zsh" / "config.zsh").read_text(encoding="utf-8")
+
+        self.assertIn("setopt AUTO_LIST", source)
+        self.assertIn("unsetopt LIST_AMBIGUOUS", source)
+        self.assertNotIn("_nyxuri_smart_tab", source)
+        self.assertNotRegex(source, r"(?m)^\s*bindkey\s+['\"]\^I['\"]")
+
+
 @unittest.skipUnless(shutil.which("zsh"), "zsh interpreter is not installed")
 class TestZshSyntax(unittest.TestCase):
     def test_config_and_completion_files_parse(self):
