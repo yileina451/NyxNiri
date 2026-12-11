@@ -357,4 +357,6 @@ if [[ -o interactive ]]; then
             alias ls='eza'
         fi
     fi
+
+    bindkey '^I' expand-or-complete
 fi

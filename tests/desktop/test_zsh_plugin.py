@@ -98,7 +98,11 @@ class TestZshTabCompletion(unittest.TestCase):
         self.assertIn("setopt AUTO_LIST", source)
         self.assertIn("unsetopt LIST_AMBIGUOUS", source)
         self.assertNotIn("_nyxuri_smart_tab", source)
-        self.assertNotRegex(source, r"(?m)^\s*bindkey\s+['\"]\^I['\"]")
+        fzf_init = source.index("source <(fzf --zsh)")
+        completion_binding = source.index("bindkey '^I' expand-or-complete")
+        plugin_init = source.index('_nyxuri_load_plugin "fast-syntax-highlighting"')
+        self.assertGreater(completion_binding, fzf_init)
+        self.assertGreater(completion_binding, plugin_init)
 
 
 @unittest.skipUnless(shutil.which("zsh"), "zsh interpreter is not installed")
