@@ -34,7 +34,7 @@ transaction 是唯一编排层）；`update` 撞名裁决 = 参数分派——�
 | 命令 | 干啥 |
 |---|---|
 | `install [full\|config]` | 旧世界整装流水线（配置 + 壁纸插件 + 钩子重放）；首次组件选择中 Fish/Zsh 单选并默认跟随当前登录 Shell，更新可分别同步两种配置；后由 `on <plugin>` 接管 |
-| `update [--force\|--no-deploy] [--to <tag\|commit>]` | 拉新版本 + 重新部署（KM5：线性迁移机制已清算，账本即真相）；`--to` 锁到指定版本（system 模式 → 提示 pacman）。部署走所有权 carry（#139）：用户改动与自放文件原样搬入、Ghost 插件冻结并提示 `on` 收编；`--force` = 采纳模板侧（payload 名全部认领 + 账本重登记），不是清剿。**S1 参数分派**：带位置参数（插件 id）时此命令改走第三方插件更新，见插件动词表 |
+| `update [--force\|--no-deploy] [--to <tag\|commit>]` | 拉新版本 + 重新部署（KM5：线性迁移机制已清算，账本即真相）；repo 模式跟随当前检出的分支上游 remote，默认引导克隆 `yileina451/NyxNiri:main`；standalone 模式跟随缓存仓库的 `origin/main`；system 模式由 pacman 更新。`--to` 锁到指定版本。部署走所有权 carry（#139）：用户改动与自放文件原样搬入、Ghost 插件冻结并提示 `on` 收编；`--force` = 采纳模板侧（payload 名全部认领 + 账本重登记），不是清剿。**S1 参数分派**：带位置参数（插件 id）时此命令改走第三方插件更新，见插件动词表 |
 | `use <plugin> …` | 见上「插件动词」表（形态轴唯一入口） |
 | `theme [toggle\|dark\|light\|sync\|status]` | 原生切换/同步深浅主题（纯 Python 调度 gsettings、GTK settings.ini、Noctalia IPC 与 Kitty 信号） |
 | `shell [get\|set <noctalia\|nyxuri-shell> [bin_path]\|switch [\|bin_path]\|restart\|status]` | 查看或切换桌面外壳运行插槽；`restart` 硬重启当前正在跑的外壳（谁在跑重启谁，锁屏/无图形会话/双端残局拒绝，不改账本偏好）。**[EXPERIMENTAL]** nyxuri-shell 开发中，输出带实验性警告 |

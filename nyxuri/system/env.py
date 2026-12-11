@@ -30,7 +30,7 @@ GREETER_STATE_DIR = Path("/var/lib") / GREETER_PKG
 FCITX_THEME = "nyxmellow"
 
 CONFIG_DIR_NAME = "plugins"
-REPO_URL = "https://github.com/ech678/Nyxuri.git"
+REPO_URL = "https://github.com/yileina451/NyxNiri.git"
 
 RAW_MIRROR_TEMPLATES = [
     ("Official", "https://raw.githubusercontent.com/{USER_REPO}/{BRANCH}/{FILE_PATH}"),

@@ -110,11 +110,11 @@ cd nyxuri-git && makepkg -si
 
 ```bash
 # Shallow clone: grabs only the latest snapshot; drop --depth 1 if you want full git history
-git clone --depth 1 https://github.com/ech678/Nyxuri.git ~/Nyxuri
+git clone --depth 1 https://github.com/yileina451/NyxNiri.git ~/Nyxuri
 cd ~/Nyxuri && ./install.sh
 
 # Or standalone online install
-curl -fsSL --connect-timeout 10 https://raw.githubusercontent.com/ech678/Nyxuri/main/install.sh | bash
+curl -fsSL --connect-timeout 10 https://raw.githubusercontent.com/yileina451/NyxNiri/main/install.sh | bash
 ```
 
 ## Usage

@@ -110,11 +110,11 @@ cd nyxuri-git && makepkg -si
 
 ```bash
 # 浅克隆：只拉最新快照；要完整历史去掉 --depth 1
-git clone --depth 1 https://github.com/ech678/Nyxuri.git ~/Nyxuri
+git clone --depth 1 https://github.com/yileina451/NyxNiri.git ~/Nyxuri
 cd ~/Nyxuri && ./install.sh
 
 # 或独立在线安装
-curl -fsSL --connect-timeout 10 https://raw.githubusercontent.com/ech678/Nyxuri/main/install.sh | bash
+curl -fsSL --connect-timeout 10 https://raw.githubusercontent.com/yileina451/NyxNiri/main/install.sh | bash
 ```
 
 ## 上手
