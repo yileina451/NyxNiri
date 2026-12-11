@@ -13,6 +13,7 @@ from tests.utils import TempEnv
 _REPO = Path(__file__).resolve().parents[2]
 _FISH_CONFIG = _REPO / "plugins" / "fish" / "config.fish"
 _PROXY_DISCOVER = _REPO / "plugins" / "fish" / "proxy-discover.py"
+_FASTFETCH_RANDOM_LOGO = _REPO / "plugins" / "fastfetch" / "random_logo.sh"
 _FASTFETCH_ROTATE = _REPO / "plugins" / "fastfetch" / "rotate.py"
 
 sys.dont_write_bytecode = True
@@ -377,6 +378,45 @@ class TestFastfetchRotation(unittest.TestCase):
         self.assertTrue(all(Path(path).is_file() for path in first_cycle + second_cycle))
         self.assertTrue((self.ctx.home / ".cache" / "nyxuri" / "fastfetch" / "logo.json").is_file())
         self.assertFalse((logos / ".logo_sequence").exists())
+
+    @unittest.skipUnless(shutil.which("bash"), "bash is required")
+    def test_random_logo_script_rotates_images_and_tracks_cycle_start(self):
+        logos = self.config_dir / "logos"
+        logos.mkdir(parents=True)
+        for name in ("one.png", "two.jpg", "three.webp"):
+            (logos / name).write_bytes(b"")
+
+        def select_logo():
+            result = subprocess.run(
+                ["bash", str(_FASTFETCH_RANDOM_LOGO)],
+                capture_output=True,
+                text=True,
+                timeout=10,
+                env=os.environ.copy(),
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            return result.stdout.strip()
+
+        first_cycle = [select_logo() for _ in range(3)]
+        first_file = self.config_dir / ".logo_first"
+        self.assertEqual(len(set(first_cycle)), 3)
+        self.assertEqual(first_file.read_text(encoding="utf-8").strip(), first_cycle[0])
+
+        second_cycle = [select_logo() for _ in range(3)]
+        self.assertEqual(len(set(second_cycle)), 3)
+        self.assertNotEqual(first_cycle[0], second_cycle[0])
+
+    @unittest.skipUnless(shutil.which("bash"), "bash is required")
+    def test_random_logo_script_returns_failure_when_no_images_exist(self):
+        result = subprocess.run(
+            ["bash", str(_FASTFETCH_RANDOM_LOGO)],
+            capture_output=True,
+            text=True,
+            timeout=10,
+            env=os.environ.copy(),
+        )
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(result.stdout, "")
 
     def test_quotes_skip_blank_lines_and_use_a_full_cycle(self):
         self.config_dir.mkdir(parents=True)

@@ -2,3 +2,4 @@ schemaVersion = 1
 id = "fastfetch"
 kinds = ["config"]
 packages = ["fastfetch", "chafa"]
+preserve = [".logo_sequence", ".logo_first"]
